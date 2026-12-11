@@ -68,6 +68,7 @@ def build_pdf(md_path: Path, pdf_path: Path) -> None:
     lines = raw.splitlines()
     i = 0
     after_h1 = False
+    h2_count = 0
 
     while i < len(lines):
         line = lines[i].rstrip()
@@ -78,7 +79,7 @@ def build_pdf(md_path: Path, pdf_path: Path) -> None:
             after_h1 = False
             continue
         if line.strip() == "---":
-            pdf.ln(4)
+            pdf.ln(2)
             after_h1 = False
             continue
 
@@ -93,20 +94,21 @@ def build_pdf(md_path: Path, pdf_path: Path) -> None:
                 new_x=XPos.LMARGIN,
                 new_y=YPos.NEXT,
             )
-            pdf.ln(4)
+            pdf.ln(2)
             after_h1 = True
             continue
 
         if after_h1 and line.startswith("**") and line.endswith("**"):
             write_paragraph(pdf, w, strip_md_inline(line), size=SUBTITLE)
-            pdf.ln(2)
+            pdf.ln(1)
             after_h1 = False
             continue
         after_h1 = False
 
         if line.startswith("## "):
-            # Keep the player-question block together on one page.
-            if "Прив" in line and pdf.get_y() > MARGIN + 40:
+            h2_count += 1
+            # Second section (player questions) starts on a fresh page when cramped.
+            if h2_count >= 2 and pdf.get_y() > MARGIN + 40:
                 pdf.add_page()
             pdf.ln(5)
             pdf.set_font("DejaVu", "B", H2)
